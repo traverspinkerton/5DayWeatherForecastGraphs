@@ -1,26 +1,50 @@
+const { VueLoaderPlugin } = require('vue-loader');
+const path = require('path');
+
 module.exports = {
-  entry: [
-    './src/index.js'
-  ],
+  entry: './src/main.js',
   output: {
-    path: __dirname,
+    path: path.resolve(__dirname, 'dist'),
     publicPath: '/',
     filename: 'bundle.js'
   },
   module: {
-    loaders: [{
-      exclude: /node_modules/,
-      loader: 'babel',
-      query: {
-        presets: ['react', 'es2015', 'stage-1']
+    rules: [
+      {
+        test: /\.vue$/,
+        loader: 'vue-loader'
+      },
+      {
+        test: /\.js$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'babel-loader',
+          options: {
+            presets: ['@babel/preset-env']
+          }
+        }
+      },
+      {
+        test: /\.css$/,
+        use: ['vue-style-loader', 'css-loader']
       }
-    }]
+    ]
   },
+  plugins: [
+    new VueLoaderPlugin()
+  ],
   resolve: {
-    extensions: ['', '.js', '.jsx']
+    extensions: ['.js', '.vue', '.json'],
+    alias: {
+      'vue': 'vue/dist/vue.esm-bundler.js'
+    }
   },
   devServer: {
+    static: {
+      directory: path.join(__dirname, './')
+    },
     historyApiFallback: true,
-    contentBase: './'
+    hot: true,
+    port: 8080
   }
 };
